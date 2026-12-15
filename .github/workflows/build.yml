@@ -1,16 +1,24 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q "$(ls *.zip | head -1)" -d proj
+      - name: Unpack project archive
+        run: |
+          if [ -f Canvas_Mod_Menu.zip ]; then unzip -o Canvas_Mod_Menu.zip; else unzip -o Canvas_Mod_Source.zip; fi
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 21}
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: 9.2.1}
+        with:
+          gradle-version: 9.2.1
       - run: gradle build --no-daemon
-        working-directory: proj
       - uses: actions/upload-artifact@v4
-        with: {name: Canvas-jar, path: "proj/build/libs/*.jar"}
+        with:
+          name: Canvas-jar
+          path: build/libs/*.jar
